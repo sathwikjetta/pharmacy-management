@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pharmacy Management System — manage medicines, track inventory, and get low-stock alerts." />
+  <title>Pharmacy Management System</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="min-h-screen">
+
+  <!-- ===== Toast Container ===== -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- ===== Main Wrapper ===== -->
+  <div class="max-w-6xl mx-auto px-4 pb-16 relative z-10">
+
+    <!-- ===== Header ===== -->
+    <header class="app-header">
+      <h1 id="app-title">💊 Pharmacy Management System</h1>
+      <p>Real-time inventory tracking &amp; management dashboard</p>
+    </header>
+
+    <!-- ===== Stats Bar ===== -->
+    <section class="stats-bar" aria-label="Inventory statistics">
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--color-primary);" id="stat-total">0</div>
+        <div class="stat-label">Total Medicines</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--color-success);" id="stat-units">0</div>
+        <div class="stat-label">Total Units</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--color-danger);" id="stat-low">0</div>
+        <div class="stat-label">Low Stock</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: var(--color-warning);" id="stat-value">₹0</div>
+        <div class="stat-label">Inventory Value</div>
+      </div>
+    </section>
+
+    <!-- ===== Dashboard Grid ===== -->
+    <div class="dashboard-grid">
+
+      <!-- ── Add Medicine ── -->
+      <div class="glass-card p-6" id="add-section">
+        <div class="section-title">
+          <span class="section-icon success">➕</span>
+          <h2>Add Medicine</h2>
+        </div>
+        <form id="add-form" autocomplete="off">
+          <div class="form-group">
+            <label for="add-name">Medicine Name</label>
+            <input type="text" id="add-name" class="input-field" placeholder="e.g. Paracetamol" required />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="form-group">
+              <label for="add-qty">Quantity</label>
+              <input type="number" id="add-qty" class="input-field" placeholder="0" min="0" required />
+            </div>
+            <div class="form-group">
+              <label for="add-price">Price (₹)</label>
+              <input type="number" id="add-price" class="input-field" placeholder="0.00" min="0" step="0.01" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success w-full mt-2" id="add-btn">➕ Add Medicine</button>
+        </form>
+      </div>
+
+      <!-- ── Search Medicine ── -->
+      <div class="glass-card p-6" id="search-section">
+        <div class="section-title">
+          <span class="section-icon info">🔍</span>
+          <h2>Search Medicine</h2>
+        </div>
+        <form id="search-form" autocomplete="off">
+          <div class="form-group">
+            <label for="search-name">Medicine Name</label>
+            <input type="text" id="search-name" class="input-field" placeholder="Type medicine name…" required />
+          </div>
+          <button type="submit" class="btn btn-info w-full mt-2" id="search-btn">🔍 Search</button>
+        </form>
+        <!-- Search result card -->
+        <div id="search-result" class="search-result">
+          <div class="result-row">
+            <span class="result-label">Name</span>
+            <span class="result-value" id="res-name">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Quantity</span>
+            <span class="result-value" id="res-qty">—</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Price</span>
+            <span class="result-value" id="res-price">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Sell Medicine ── -->
+      <div class="glass-card p-6" id="sell-section">
+        <div class="section-title">
+          <span class="section-icon danger">🛒</span>
+          <h2>Sell Medicine</h2>
+        </div>
+        <form id="sell-form" autocomplete="off">
+          <div class="form-group">
+            <label for="sell-name">Medicine Name</label>
+            <input type="text" id="sell-name" class="input-field" placeholder="e.g. Aspirin" required />
+          </div>
+          <div class="form-group">
+            <label for="sell-qty">Quantity to Sell</label>
+            <input type="number" id="sell-qty" class="input-field" placeholder="0" min="1" required />
+          </div>
+          <button type="submit" class="btn btn-danger w-full mt-2" id="sell-btn">🛒 Sell</button>
+        </form>
+      </div>
+
+      <!-- ── Update Quantity ── -->
+      <div class="glass-card p-6" id="update-section">
+        <div class="section-title">
+          <span class="section-icon warning">✏️</span>
+          <h2>Update Quantity</h2>
+        </div>
+        <form id="update-form" autocomplete="off">
+          <div class="form-group">
+            <label for="update-name">Medicine Name</label>
+            <input type="text" id="update-name" class="input-field" placeholder="e.g. Ibuprofen" required />
+          </div>
+          <div class="form-group">
+            <label for="update-qty">New Quantity</label>
+            <input type="number" id="update-qty" class="input-field" placeholder="0" min="0" required />
+          </div>
+          <button type="submit" class="btn btn-warning w-full mt-2" id="update-btn">✏️ Update</button>
+        </form>
+      </div>
+
+      <!-- ── Medicine Inventory Table (full width) ── -->
+      <div class="glass-card p-6 full-width" id="inventory-section">
+        <div class="section-title">
+          <span class="section-icon primary">📋</span>
+          <h2>Medicine Inventory</h2>
+          <small id="table-count">(0 items)</small>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table" id="medicine-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Medicine Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Stock Status</th>
+              </tr>
+            </thead>
+            <tbody id="medicine-tbody">
+              <!-- Dynamic rows inserted by JS -->
+            </tbody>
+          </table>
+          <!-- Empty state -->
+          <div id="empty-state" class="empty-state" style="display: none;">
+            <div class="icon">📦</div>
+            <p>No medicines in inventory yet.<br />Add your first medicine above.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Low Stock Alert (full width) ── -->
+      <div class="glass-card p-6 full-width" id="lowstock-section">
+        <div class="section-title">
+          <span class="section-icon danger">⚠️</span>
+          <h2>Low Stock Alerts</h2>
+          <small>Quantity &lt; 5</small>
+        </div>
+        <div id="low-stock-container" class="low-stock-list">
+          <!-- Dynamic items inserted by JS -->
+        </div>
+        <div id="no-low-stock" class="empty-state" style="display: none;">
+          <div class="icon">✅</div>
+          <p>All medicines are well stocked!</p>
+        </div>
+      </div>
+
+    </div><!-- /dashboard-grid -->
+
+  </div><!-- /wrapper -->
+
+  <!-- ===== App Script ===== -->
+  <script src="script.js"></script>
+</body>
+</html>
